@@ -8,8 +8,8 @@ RUN apk add --no-cache \
     gzip \
     git \
     bash \
-    nodejs \
-    npm \
+    libgcc \
+    libstdc++ \
     ripgrep
 
 # --- Install uv and latest Python ---
@@ -36,12 +36,16 @@ RUN curl --fail -sSL "https://github.com/mikefarah/yq/releases/download/${YQ_VER
     echo "${YQ_SHA256}  /usr/local/bin/yq" | sha256sum -c - && \
     chmod +x /usr/local/bin/yq
 
-# --- Install Claude Code ---
-# Use Alpine's ripgrep; Claude Code's bundled one is glibc-only.
+# --- Install Claude Code (native musl binary) ---
+# Version and checksum come from
+# https://downloads.claude.ai/claude-code-releases/<version>/manifest.json (platform linux-x64-musl).
+# Use Alpine's ripgrep; the bundled one is glibc-only.
 ARG CLAUDE_CODE_VERSION="2.1.337"
+ARG CLAUDE_CODE_SHA256="cd423eaa2cbb6d52e20439213bb2c8828676bd4caad652f824b8b931f157470e"
 ENV USE_BUILTIN_RIPGREP=0 \
     DISABLE_AUTOUPDATER=1
-RUN npm install -g --no-fund --no-audit "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" && \
-    npm cache clean --force
+RUN curl --fail -sSL "https://downloads.claude.ai/claude-code-releases/${CLAUDE_CODE_VERSION}/linux-x64-musl/claude" -o /usr/local/bin/claude && \
+    echo "${CLAUDE_CODE_SHA256}  /usr/local/bin/claude" | sha256sum -c - && \
+    chmod +x /usr/local/bin/claude
 
 ENTRYPOINT ["/bin/bash"]
