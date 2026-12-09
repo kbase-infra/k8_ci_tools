@@ -7,7 +7,10 @@ RUN apk add --no-cache \
     tar \
     gzip \
     git \
-    bash
+    bash \
+    nodejs \
+    npm \
+    ripgrep
 
 # --- Install uv and latest Python ---
 COPY --from=uv /uv /uvx /usr/local/bin/
@@ -25,5 +28,20 @@ RUN curl --fail -sSL "https://github.com/stackrox/kube-linter/releases/download/
 ARG KUSTOMIZE_VERSION="5.8.1"
 RUN curl -sSL "https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2Fv${KUSTOMIZE_VERSION}/kustomize_v${KUSTOMIZE_VERSION}_linux_amd64.tar.gz" | tar xz -C /usr/local/bin && \
     chmod +x /usr/local/bin/kustomize
+
+# --- Install yq (mikefarah) ---
+ARG YQ_VERSION="v4.54.3"
+ARG YQ_SHA256="129534601871538efe0ba4c5e62a34fb1d5f469bcb975c4fddeb467d82974973"
+RUN curl --fail -sSL "https://github.com/mikefarah/yq/releases/download/${YQ_VERSION}/yq_linux_amd64" -o /usr/local/bin/yq && \
+    echo "${YQ_SHA256}  /usr/local/bin/yq" | sha256sum -c - && \
+    chmod +x /usr/local/bin/yq
+
+# --- Install Claude Code ---
+# Use Alpine's ripgrep; Claude Code's bundled one is glibc-only.
+ARG CLAUDE_CODE_VERSION="2.1.337"
+ENV USE_BUILTIN_RIPGREP=0 \
+    DISABLE_AUTOUPDATER=1
+RUN npm install -g --no-fund --no-audit "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" && \
+    npm cache clean --force
 
 ENTRYPOINT ["/bin/bash"]
