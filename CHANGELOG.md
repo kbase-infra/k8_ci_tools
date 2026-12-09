@@ -6,6 +6,9 @@ under **Unreleased** in every PR that changes the image.
 
 ## Unreleased
 
+### Changed
+- The build runs `apk upgrade` so base Alpine packages pick up security fixes. (#2)
+
 ### Added
 - Claude Code 2.1.337, the native `linux-x64-musl` binary, verified by SHA256.
   Uses Alpine's `ripgrep` (`USE_BUILTIN_RIPGREP=0`); auto-updates are disabled. (#2)

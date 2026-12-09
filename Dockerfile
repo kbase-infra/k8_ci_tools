@@ -2,7 +2,9 @@ FROM ghcr.io/astral-sh/uv:0.12.17@sha256:10787c682e4184e4f290de1171fd4703dc63de9
 
 FROM alpine:3.24.2@sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6
 
-RUN apk add --no-cache \
+# Upgrade base packages first so OS security fixes land without waiting for a new alpine digest.
+RUN apk upgrade --no-cache && \
+    apk add --no-cache \
     curl \
     tar \
     gzip \
