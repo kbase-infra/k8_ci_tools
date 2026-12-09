@@ -7,6 +7,9 @@ under **Unreleased** in every PR that changes the image.
 ## Unreleased
 
 ### Changed
+- kustomize 5.8.3 (built with Go 1.27.1; fixes CVE-2025-68121). (#2)
+- pip 26.3 in the managed Python (its vendored certifi fixes CVE-2026-144304). (#2)
+- `.trivyignore` skips CVE-2026-33186 in kube-linter until a fixed release ships. (#2)
 - The build runs `apk upgrade` so base Alpine packages pick up security fixes. (#2)
 
 ### Added

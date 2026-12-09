@@ -21,14 +21,18 @@ ENV UV_PYTHON_INSTALL_DIR=/opt/python \
 RUN uv python install --default && \
     ln -sf "$(uv python find)" /usr/local/bin/python3
 
+# pip ships inside the managed Python and vendors its own certifi; keep it current.
+ARG PIP_VERSION="26.3"
+RUN uv pip install --no-cache --system --break-system-packages "pip==${PIP_VERSION}"
+
 # --- Install Kube-linter ---
 ARG KUBELINTER_VERSION="v0.8.3"
 RUN curl --fail -sSL "https://github.com/stackrox/kube-linter/releases/download/${KUBELINTER_VERSION}/kube-linter-linux" -o /usr/local/bin/kube-linter && \
     chmod +x /usr/local/bin/kube-linter
 
 # --- Install Kustomize ---
-ARG KUSTOMIZE_VERSION="5.8.1"
-RUN curl -sSL "https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2Fv${KUSTOMIZE_VERSION}/kustomize_v${KUSTOMIZE_VERSION}_linux_amd64.tar.gz" | tar xz -C /usr/local/bin && \
+ARG KUSTOMIZE_VERSION="5.8.3"
+RUN curl --fail -sSL "https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2Fv${KUSTOMIZE_VERSION}/kustomize_v${KUSTOMIZE_VERSION}_linux_amd64.tar.gz" | tar xz -C /usr/local/bin && \
     chmod +x /usr/local/bin/kustomize
 
 # --- Install yq (mikefarah) ---
