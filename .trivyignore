@@ -1,0 +1,4 @@
+# kube-linter v0.8.3 (latest release) bundles google.golang.org/grpc v1.75.1.
+# The bug is in gRPC's server-side authz package; kube-linter is a CLI and runs no gRPC server.
+# kube-linter main already has grpc v1.83.2. Remove this when a release ships with it.
+CVE-2026-33186
